@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>STARK // Archive Table — Offline HUD</title>
 <style>
   :root {
@@ -1253,112 +1254,7 @@
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 </style>
-<script>(() => {
-  const parent = window.parent;
-  const navigation = window.navigation;
-  const origin = "https://freecode.sh";
-
-  if (parent === window) return;
-
-  let port;
-  let blankAfterScriptError;
-  let checkingError = false;
-
-  function isBlank() {
-    const root = document.querySelector('#root, #app, #__next');
-    if (!root || root.childElementCount || root.textContent.trim() || document.body.innerText.trim()) return false;
-    return Array.from(document.body.children).every(el => el === root || ['SCRIPT', 'STYLE', 'LINK', 'NOSCRIPT'].includes(el.tagName));
-  }
-
-  window.addEventListener('error', event => {
-    if (!event.isTrusted || checkingError || blankAfterScriptError) return;
-    const load = event.target?.tagName === 'SCRIPT';
-    if (!load && !event.error) return;
-    const src = load ? event.target.src : event.filename;
-    if (!src) return;
-    let url;
-    try { url = new URL(src, location.href); } catch { return; }
-    if (url.origin !== location.origin || !/^\/(?!\/)[A-Za-z0-9._@/+~-]{1,120}$/.test(url.pathname)) return;
-    if (!load && !/\.(?:[cm]?js|[jt]sx?)$/i.test(url.pathname)) return;
-    const outcome = load
-      ? (event.target.type === 'module' ? 'module_load_error' : 'script_load_error')
-      : (event.error.name === 'SyntaxError' ? 'script_syntax_error' : 'script_runtime_error');
-    checkingError = true;
-    // A backgrounded app may not have had a chance to paint. Give it the
-    // same grace period when it becomes visible, even if the turn has ended.
-    function inspect() {
-      if (document.hidden) {
-        document.addEventListener('visibilitychange', inspect, { once: true });
-        return;
-      }
-      setTimeout(confirmBlank, 1500);
-    }
-    function confirmBlank() {
-      if (document.hidden) return inspect();
-      checkingError = false;
-      if (blankAfterScriptError || !isBlank()) return;
-      blankAfterScriptError = { outcome, script_path: url.pathname };
-      report();
-      const observer = new MutationObserver(() => {
-        if (isBlank()) return;
-        observer.disconnect();
-        blankAfterScriptError = undefined;
-        report();
-      });
-      observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inspect, { once: true });
-    else inspect();
-  }, true);
-  function report() {
-    const url = new URL(location.href);
-    // Only a page running a hot-update client shows saved edits without a reload.
-    const reloadOnSourceChange = !document.querySelector('script[src*="@vite/client"]');
-    url.searchParams.delete("__freecode_grant");
-    port?.postMessage({ back: !!navigation?.canGoBack, forward: !!navigation?.canGoForward, url: url.href, documentStartedAt: performance.timeOrigin,
-      ...(blankAfterScriptError && { blankAfterScriptError }), reloadOnSourceChange });
-  }
-
-  function ready() {
-    // Desktop's local renderer has an opaque origin. This signal carries no app data.
-    parent.postMessage("freecode:preview-navigation-ready", '*');
-  }
-
-  navigation?.addEventListener('currententrychange', report);
-  window.addEventListener('hashchange', report);
-  window.addEventListener('popstate', report);
-  window.addEventListener('pageshow', ready);
-  window.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !event.isTrusted || event.repeat || event.isComposing ||
-        event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || document.fullscreenElement || !port) return;
-    const currentPort = port;
-    // Let the preview handle the key before offering it to the workspace.
-    setTimeout(() => {
-      if (!event.defaultPrevented && port === currentPort) port.postMessage("freecode:preview-fullscreen-exit");
-    }, 0);
-  });
-  window.addEventListener('message', event => {
-    if (event.source !== parent || (event.origin !== origin && event.origin !== 'null')) return;
-    if (event.data !== "freecode:preview-navigation" || event.ports.length !== 1) return;
-
-    port?.close();
-    port = event.ports[0];
-    port.onmessage = event => {
-      if (event.data === 'back' && navigation?.canGoBack) navigation.back().finished.catch(report);
-      if (event.data === 'forward' && navigation?.canGoForward) navigation.forward().finished.catch(report);
-      if (typeof event.data?.navigate !== 'string') return;
-      try {
-        const target = new URL(event.data.navigate);
-        if (target.origin !== location.origin || target.username || target.password) return;
-        target.searchParams.delete("__freecode_grant");
-        location.assign(target.href);
-      } catch {}
-    };
-    report();
-  });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
-  else ready();
-})();</script></head>
+</head>
 <body>
 <div class="hud-backdrop" aria-hidden="true"></div>
 <div class="hud-scanline" aria-hidden="true"></div>
@@ -1367,10 +1263,10 @@
   <header class="stark-header">
     <div class="stark-brand" id="brandHome" title="Reset filters and view all dossiers">
       <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <circle cx="18" cy="18" r="15" stroke="#63e2ff" stroke-width="1.4" stroke-dasharray="6 3"></circle>
-        <circle cx="18" cy="18" r="9.5" stroke="#c8f4ff" stroke-width="1.4"></circle>
-        <polygon points="18,9 26,23 10,23" stroke="#63e2ff" stroke-width="1.5" fill="rgba(99,226,255,0.16)"></polygon>
-        <circle cx="18" cy="18" r="2.6" fill="#e9faff"></circle>
+        <circle cx="18" cy="18" r="15" stroke="#63e2ff" stroke-width="1.4" stroke-dasharray="6 3"/>
+        <circle cx="18" cy="18" r="9.5" stroke="#c8f4ff" stroke-width="1.4"/>
+        <polygon points="18,9 26,23 10,23" stroke="#63e2ff" stroke-width="1.5" fill="rgba(99,226,255,0.16)"/>
+        <circle cx="18" cy="18" r="2.6" fill="#e9faff"/>
       </svg>
       <div class="brand-wordmark">
         <span class="brand-title">STARK</span>
@@ -1380,18 +1276,18 @@
 
     <div class="header-search">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.8-3.8"></path>
+        <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>
       </svg>
-      <input id="searchInput" type="search" placeholder="Search dossiers, tags, arcs, custom ratings…" autocomplete="off">
+      <input id="searchInput" type="search" placeholder="Search dossiers, tags, arcs, custom ratings…" autocomplete="off" />
       <button id="clearSearchBtn" class="clear-btn" type="button" title="Clear search" aria-label="Clear search">×</button>
     </div>
 
     <div class="header-actions">
       <span class="save-pill" id="saveStatus"><span class="save-dot"></span><span>OFFLINE SAVED</span></span>
-      <button class="btn btn-amber" id="lockToggleBtn" type="button" title="Unlock or lock redacted journal entries">Unlock Redacted</button>
-      <button class="btn" id="undoBtn" type="button" disabled="" title="No previous snapshot">Undo</button>
+      <button class="btn btn-amber" id="lockToggleBtn" type="button" title="Unlock or lock redacted journal entries"></button>
+      <button class="btn" id="undoBtn" type="button" disabled title="Revert to previous archive snapshot">Undo</button>
       <button class="btn" id="importBtn" type="button">Import JSON</button>
-      <input id="importFileInput" type="file" accept=".json,application/json" hidden="">
+      <input id="importFileInput" type="file" accept=".json,application/json" hidden />
       <button class="btn" id="exportBtn" type="button">Export JSON</button>
       <button class="btn" id="exportHtmlBtn" type="button" title="Download a single self-contained offline HTML file with all current data">Export HTML</button>
       <button class="btn" id="jsonToggleBtn" type="button">JSON Inspector</button>
@@ -1403,76 +1299,11 @@
     <aside class="rail" aria-label="Archive categories">
       <div class="rail-title">
         <span>CATEGORIES</span>
-        <span id="totalBadge">10</span>
+        <span id="totalBadge">0</span>
       </div>
-      <nav class="cat-list" id="categoryList">
-      <button class="cat-btn active" data-cat="ALL" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg></span>
-        <span class="cat-label">All Dossiers</span>
-        <span class="cat-count">10</span>
-      </button>
-      <button class="cat-btn " data-cat="Characters" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.6-4.2 5-6 8-6s6.4 1.8 8 6"></path></svg></span>
-        <span class="cat-label">Characters</span>
-        <span class="cat-count">2</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Locations" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
-        <span class="cat-label">Locations</span>
-        <span class="cat-count">1</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Abilities" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path></svg></span>
-        <span class="cat-label">Abilities</span>
-        <span class="cat-count">1</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Tech" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10" height="10"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"></path></svg></span>
-        <span class="cat-label">Tech</span>
-        <span class="cat-count">1</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Factions &amp; Crew" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4z"></path></svg></span>
-        <span class="cat-label">Factions &amp; Crew</span>
-        <span class="cat-count">1</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Artifacts &amp; Anomalies" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 21,9 17,21 7,21 3,9"></polygon><circle cx="12" cy="12" r="2.5"></circle></svg></span>
-        <span class="cat-label">Artifacts &amp; Anomalies</span>
-        <span class="cat-count">1</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Events &amp; Flashpoints" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3.5 2"></path></svg></span>
-        <span class="cat-label">Events &amp; Flashpoints</span>
-        <span class="cat-count">1</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Media &amp; Bleed Origins" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1"></rect><polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"></polygon></svg></span>
-        <span class="cat-label">Media &amp; Bleed Origins</span>
-        <span class="cat-count">1</span>
-      </button>
-    
-      <button class="cat-btn " data-cat="Sensory Anchors" type="button">
-        <span class="cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12c2.5-4 5.5-4 8 0s5.5 4 8 0 3.5-2 4-1"></path><path d="M4 17c2-2 4-2 6 0s4 2 6 0"></path></svg></span>
-        <span class="cat-label">Sensory Anchors</span>
-        <span class="cat-count">1</span>
-      </button>
-    </nav>
+      <nav class="cat-list" id="categoryList"></nav>
 
-      <div class="telemetry-box" id="telemetryBox">
-      <div class="telemetry-row"><span>SCHEMA</span><span class="telemetry-val">v1.1</span></div>
-      <div class="telemetry-row"><span>CUSTOM FIELDS</span><span class="telemetry-val">2</span></div>
-      <div class="telemetry-row"><span>N/A FIELDS</span><span class="telemetry-val">6</span></div>
-      <div class="telemetry-row"><span>DUPLICATES</span><span class="telemetry-val" style="color:var(--mint)">0</span></div>
-      <div class="telemetry-row"><span>REDACTED</span><span class="telemetry-val" style="color:#ffd79e">2 (SEALED)</span></div>
-    </div>
+      <div class="telemetry-box" id="telemetryBox"></div>
     </aside>
 
     <main class="stage">
@@ -1480,7 +1311,7 @@
         <div class="toolbar-top">
           <div class="stage-heading">
             <h1 id="stageTitle">All Dossiers</h1>
-            <span class="result-meta" id="resultMeta">10 of 10 records</span>
+            <span class="result-meta" id="resultMeta"></span>
           </div>
           <div class="toolbar-controls">
             <div class="filter-group">
@@ -1509,23 +1340,23 @@
         <div class="toolbar-controls" id="secondaryFiltersBar">
           <div class="filter-group">
             <label for="filterArc">ARC</label>
-            <select id="filterArc"><option value="">All Arcs</option><option value="Doomsday">Doomsday</option><option value="Marvel">Marvel</option><option value="Stranger Things">Stranger Things</option></select>
+            <select id="filterArc"><option value="">All Arcs</option></select>
           </div>
           <div class="filter-group">
             <label for="filterFriction">FRICTION</label>
-            <select id="filterFriction"><option value="">All</option><option value="High">High</option><option value="Low">Low</option><option value="Moderate">Moderate</option><option value="None">None</option><option value="Volatile">Volatile</option></select>
+            <select id="filterFriction"><option value="">All</option></select>
           </div>
           <div class="filter-group">
             <label for="filterVolatility">VOLATILITY</label>
-            <select id="filterVolatility"><option value="">All</option><option value="Branching">Branching</option><option value="Critical">Critical</option><option value="Drifting">Drifting</option><option value="Fractured">Fractured</option><option value="Stable">Stable</option></select>
+            <select id="filterVolatility"><option value="">All</option></select>
           </div>
           <div class="filter-group">
             <label for="filterClearance">CLEARANCE</label>
-            <select id="filterClearance"><option value="">All</option><option value="Level 10 — Redacted Journal">Level 10 — Redacted Journal</option><option value="Level 2 — Internal">Level 2 — Internal</option><option value="Level 5 — Classified">Level 5 — Classified</option><option value="Level 7 — Restricted">Level 7 — Restricted</option><option value="Public">Public</option></select>
+            <select id="filterClearance"><option value="">All</option></select>
           </div>
           <div class="filter-group">
             <label for="filterReadiness">READINESS</label>
-            <select id="filterReadiness"><option value="">All</option><option value="Active Outline">Active Outline</option><option value="Concept Seed">Concept Seed</option><option value="Drafting">Drafting</option><option value="Locked Canon">Locked Canon</option><option value="On Ice">On Ice</option><option value="Researching">Researching</option></select>
+            <select id="filterReadiness"><option value="">All</option></select>
           </div>
           <div class="filter-group">
             <label for="filterLucidity">LUCIDITY</label>
@@ -1554,617 +1385,7 @@
         <button class="btn btn-sm btn-danger" id="dupFixInspectBtn" type="button">Inspect Full JSON</button>
       </div>
 
-      <section class="dossier-grid" id="dossierGrid" aria-label="Dossier cards">
-        <div class="dossier-stack">
-          <article class="dossier-card selected " data-id="REC-001" tabindex="0" role="button" aria-label="Open dossier Eleven / Jane Hopper">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <circle cx="34" cy="26" r="11" stroke="#63e2ff" stroke-width="1.6" fill="rgba(99,226,255,0.12)"></circle><path d="M14 68c2-15 10-22 20-22s18 7 20 22" stroke="#63e2ff" stroke-width="1.6" fill="rgba(99,226,255,0.08)"></path>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-001 · 1986-03-27</span>
-                  <span class="cat-tag">Characters</span>
-                </div>
-                <h2 class="card-title">Eleven / Jane Hopper</h2>
-                <p class="card-sub">Telekinetic Breach Anchor</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Focal conduit linking Hawkins sensory bleed with high-energy dimensional fractures.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 8 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">8</span>
-        <div class="metric-bar high">
-          <span style="width:80%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 9 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">9</span>
-        <div class="metric-bar high">
-          <span style="width:90%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 9 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">9</span>
-        <div class="metric-bar high">
-          <span style="width:90%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              <span class="chip lucid-semi-lucid">SEMI-LUCID</span>
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Canon-Locked</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Mythic</span>
-              <span class="chip" title="Cross-referenced entries">LINKS: 2</span>
-              
-              <span class="chip arc">Stranger Things</span><span class="chip arc">Doomsday</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  " data-id="REC-002" tabindex="0" role="button" aria-label="Open dossier Tony Stark — Malibu Glass Lab">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <path d="M34 15c-11 0-18 8-18 18 0 14 18 33 18 33s18-19 18-33c0-10-7-18-18-18z" stroke="#8fe8ff" stroke-width="1.6" fill="rgba(99,226,255,0.1)"></path><circle cx="34" cy="33" r="6" stroke="#8fe8ff" stroke-width="1.4"></circle>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-002 · 2010-05-07</span>
-                  <span class="cat-tag">Locations</span>
-                </div>
-                <h2 class="card-title">Tony Stark — Malibu Glass Lab</h2>
-                <p class="card-sub">Holographic Synthesis Table &amp; Basement Forge</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Cantilevered glass-table workspace where disparate artifacts, blueprints, and timeline threads converge.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 4 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">4</span>
-        <div class="metric-bar ">
-          <span style="width:40%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 8 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">8</span>
-        <div class="metric-bar high">
-          <span style="width:80%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 8 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">8</span>
-        <div class="metric-bar high">
-          <span style="width:80%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              <span class="chip lucid-lucid">LUCID</span>
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Remixed</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Cold-Calculated</span>
-              <span class="chip" title="Cross-referenced entries">LINKS: 2</span>
-              
-              <span class="chip arc">Marvel</span><span class="chip arc">Doomsday</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  " data-id="REC-003" tabindex="0" role="button" aria-label="Open dossier Harmonic Resonance Projection">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <path d="M38 12L17 42h15l-3 26 22-30H36l2-26z" stroke="#5effc8" stroke-width="1.6" fill="rgba(99,226,255,0.14)"></path>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-003 · 2026-11-12</span>
-                  <span class="cat-tag">Abilities</span>
-                </div>
-                <h2 class="card-title">Harmonic Resonance Projection</h2>
-                <p class="card-sub">Cross-Realm Frequency Manipulation</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Allows a user to detect and briefly stabilize overlapping reality seams by humming or tuning to ambient hum.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 6 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">6</span>
-        <div class="metric-bar ">
-          <span style="width:60%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 9 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">9</span>
-        <div class="metric-bar high">
-          <span style="width:90%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 7 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">7</span>
-        <div class="metric-bar ">
-          <span style="width:70%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              <span class="chip lucid-semi-lucid">SEMI-LUCID</span>
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Original</span>
-              <span class="chip mode-custom" title="Aura (custom)">AURA: Frequency-Hushed</span>
-              <span class="chip" title="Cross-referenced entries">LINKS: 2</span>
-              
-              <span class="chip arc">Stranger Things</span><span class="chip arc">Marvel</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  " data-id="REC-004" tabindex="0" role="button" aria-label="Open dossier Mark VI Prism Core">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <polygon points="34,14 54,26 54,50 34,62 14,50 14,26" stroke="#63e2ff" stroke-width="1.5" fill="rgba(99,226,255,0.08)"></polygon><polygon points="34,26 44,44 24,44" stroke="#63e2ff" stroke-width="1.6" fill="rgba(99,226,255,0.18)"></polygon>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-004 · 2010-05-09</span>
-                  <span class="cat-tag">Tech</span>
-                </div>
-                <h2 class="card-title">Mark VI Prism Core</h2>
-                <p class="card-sub">New-Element Triangular Arc Reactor</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Synthesized triangular energy core capable of outputting clean plasma while resisting electromagnetic decay.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 7 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">7</span>
-        <div class="metric-bar ">
-          <span style="width:70%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 7 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">7</span>
-        <div class="metric-bar ">
-          <span style="width:70%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 8 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">8</span>
-        <div class="metric-bar high">
-          <span style="width:80%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              <span class="chip lucid-lucid">LUCID</span>
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Canon-Locked</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Radiant</span>
-              <span class="chip" title="Cross-referenced entries">LINKS: 2</span>
-              
-              <span class="chip arc">Marvel</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  " data-id="REC-005" tabindex="0" role="button" aria-label="Open dossier The Watchdog Coalition">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <path d="M34 14l20 9v17c0 12-8.5 21-20 26C22.5 61 14 52 14 40V23l20-9z" stroke="#ffae42" stroke-width="1.6" fill="rgba(99,226,255,0.1)"></path><circle cx="34" cy="37" r="7" stroke="#ffae42" stroke-width="1.4"></circle>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-005 · 2026-10-03</span>
-                  <span class="cat-tag">Factions &amp; Crew</span>
-                </div>
-                <h2 class="card-title">The Watchdog Coalition</h2>
-                <p class="card-sub">Off-Books Containment &amp; Signal Crew</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Small rotating cell combining ex-S.H.I.E.L.D. analysts, radio techs, and former Hawkins witnesses.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 6 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">6</span>
-        <div class="metric-bar ">
-          <span style="width:60%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 8 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">8</span>
-        <div class="metric-bar high">
-          <span style="width:80%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 9 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">9</span>
-        <div class="metric-bar high">
-          <span style="width:90%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              <span class="chip lucid-lucid">LUCID</span>
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Composite</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Unbothered</span>
-              <span class="chip" title="Cross-referenced entries">LINKS: 2</span>
-              
-              <span class="chip arc">Stranger Things</span><span class="chip arc">Marvel</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  is-redacted" data-id="REC-006" tabindex="0" role="button" aria-label="Open dossier The Brass Chronometer">
-            <div class="card-head">
-              <div class="portrait-slot locked">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <circle cx="34" cy="40" r="18" stroke="#ffae42" stroke-width="1.5" stroke-dasharray="4 3" fill="rgba(99,226,255,0.08)"></circle><polygon points="34,24 46,40 34,56 22,40" stroke="#ffae42" stroke-width="1.6" fill="rgba(99,226,255,0.14)"></polygon>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-006</span>
-                  <span class="cat-tag">Artifacts &amp; Anomalies</span>
-                </div>
-                <h2 class="card-title">The Brass Chronometer</h2>
-                <p class="card-sub">REDACTED CLEARANCE REQUIRED</p>
-              </div>
-            </div>
-
-            <div class="redacted-veil">SEALED // Doomsday private notebook cross-reference</div>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 9 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">9</span>
-        <div class="metric-bar high">
-          <span style="width:90%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 10 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">10</span>
-        <div class="metric-bar high">
-          <span style="width:100%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 10 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">10</span>
-        <div class="metric-bar high">
-          <span style="width:100%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Original</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Ominous</span>
-              
-              <span class="chip locked">LOCKED</span>
-              <span class="chip arc">Doomsday</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  " data-id="REC-007" tabindex="0" role="button" aria-label="Open dossier Stark Expo Grid Blackout">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <circle cx="34" cy="40" r="20" stroke="#ff5d6c" stroke-width="1.5" fill="rgba(99,226,255,0.08)"></circle><path d="M34 25v15l10 6" stroke="#ff5d6c" stroke-width="1.8"></path>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-007</span>
-                  <span class="cat-tag">Events &amp; Flashpoints</span>
-                </div>
-                <h2 class="card-title">Stark Expo Grid Blackout</h2>
-                <p class="card-sub">02:14 AM Simultaneous Signal Drop</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Six-minute outage where Expo holograms projected inverted constellations resembling Hawkins storm clouds.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 8 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">8</span>
-        <div class="metric-bar high">
-          <span style="width:80%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 9 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">9</span>
-        <div class="metric-bar high">
-          <span style="width:90%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 10 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">10</span>
-        <div class="metric-bar high">
-          <span style="width:100%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Variant</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Chaotic</span>
-              
-              
-              <span class="chip arc">Marvel</span><span class="chip arc">Stranger Things</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  " data-id="REC-008" tabindex="0" role="button" aria-label="Open dossier VHS Tape: 'EXPO_REEL_84'">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <rect x="13" y="22" width="42" height="32" stroke="#a792ff" stroke-width="1.5" fill="rgba(99,226,255,0.08)"></rect><polygon points="29,31 43,38 29,45" fill="#a792ff" opacity="0.65"></polygon>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-008</span>
-                  <span class="cat-tag">Media &amp; Bleed Origins</span>
-                </div>
-                <h2 class="card-title">VHS Tape: 'EXPO_REEL_84'</h2>
-                <p class="card-sub">Bootleg Broadcast Bleed Origin</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Mislabelled tape blending 1984 mall synth audio over Stark Expo crowd footage with impossible subtitles.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 3 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">3</span>
-        <div class="metric-bar ">
-          <span style="width:30%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 10 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">10</span>
-        <div class="metric-bar high">
-          <span style="width:100%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 7 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">7</span>
-        <div class="metric-bar ">
-          <span style="width:70%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              
-              <span class="chip mode-custom" title="Fidelity (custom)">FID: Half-Remembered Dream</span>
-              <span class="chip mode-custom" title="Aura (custom)">AURA: VHS-Static Nostalgia</span>
-              
-              
-              <span class="chip arc">Stranger Things</span><span class="chip arc">Marvel</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  " data-id="REC-009" tabindex="0" role="button" aria-label="Open dossier Ozone, Wet Concrete &amp; Arcade Neon">
-            <div class="card-head">
-              <div class="portrait-slot ">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <path d="M10 40c6-12 12-12 18 0s12 12 18 0 8-8 12-4" stroke="#5effc8" stroke-width="1.7" fill="none"></path><path d="M10 50c6-8 12-8 18 0s12 8 18 0" stroke="#5effc8" stroke-width="1.3" opacity="0.7" fill="none"></path>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-009</span>
-                  <span class="cat-tag">Sensory Anchors</span>
-                </div>
-                <h2 class="card-title">Ozone, Wet Concrete &amp; Arcade Neon</h2>
-                <p class="card-sub">Primary Sensory Anchor Cluster</p>
-              </div>
-            </div>
-
-            <p class="card-summary">Smell of summer rain hitting warm asphalt mixed with transformer hum and cathode-ray buzz.</p>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: N/A (na)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="color:var(--text-muted)">N/A</span>
-        <div class="metric-bar ">
-          <span style="width:0%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 7 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">7</span>
-        <div class="metric-bar ">
-          <span style="width:70%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 8 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">8</span>
-        <div class="metric-bar high">
-          <span style="width:80%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Echo-Only</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Haunted</span>
-              
-              
-              <span class="chip arc">Stranger Things</span><span class="chip arc">Doomsday</span>
-            </div>
-          </article>
-        </div>
-        <div class="dossier-stack">
-          <article class="dossier-card  is-redacted" data-id="REC-010" tabindex="0" role="button" aria-label="Open dossier Victor Von Doom — Sealed Sketch">
-            <div class="card-head">
-              <div class="portrait-slot locked">
-                <svg viewBox="0 0 68 82" width="100%" height="100%" aria-hidden="true">
-      <line x1="0" y1="41" x2="68" y2="41" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <line x1="34" y1="0" x2="34" y2="82" stroke="rgba(99,226,255,0.12)" stroke-width="1"></line>
-      <circle cx="34" cy="26" r="11" stroke="#ffae42" stroke-width="1.6" fill="rgba(99,226,255,0.12)"></circle><path d="M14 68c2-15 10-22 20-22s18 7 20 22" stroke="#ffae42" stroke-width="1.6" fill="rgba(99,226,255,0.08)"></path>
-    </svg>
-                <div class="portrait-reticle"></div>
-              </div>
-              <div style="min-width:0">
-                <div class="card-id-row">
-                  <span class="rec-id">REC-010</span>
-                  <span class="cat-tag">Characters</span>
-                </div>
-                <h2 class="card-title">Victor Von Doom — Sealed Sketch</h2>
-                <p class="card-sub">REDACTED CLEARANCE REQUIRED</p>
-              </div>
-            </div>
-
-            <div class="redacted-veil">SEALED // Final Act III villain reveal</div>
-
-            <div class="metrics-grid">
-              
-      <div class="metric-cell" title="THREAT: 10 (preset)">
-        <span class="metric-label">THREAT</span>
-        <span class="metric-val" style="">10</span>
-        <div class="metric-bar high">
-          <span style="width:100%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="INTRIGUE: 10 (preset)">
-        <span class="metric-label">INTRIGUE</span>
-        <span class="metric-val" style="">10</span>
-        <div class="metric-bar high">
-          <span style="width:100%;"></span>
-        </div>
-      </div>
-              
-      <div class="metric-cell" title="GRAVITY: 10 (preset)">
-        <span class="metric-label">GRAVITY</span>
-        <span class="metric-val" style="">10</span>
-        <div class="metric-bar high">
-          <span style="width:100%;"></span>
-        </div>
-      </div>
-            </div>
-
-            <div class="chip-row">
-              
-              
-              <span class="chip mode-preset" title="Fidelity (preset)">FID: Variant</span>
-              <span class="chip mode-preset" title="Aura (preset)">AURA: Lethal-Grace</span>
-              
-              <span class="chip locked">LOCKED</span>
-              <span class="chip arc">Marvel</span><span class="chip arc">Doomsday</span>
-            </div>
-          </article>
-        </div></section>
+      <section class="dossier-grid" id="dossierGrid" aria-label="Dossier cards"></section>
     </main>
 
     <!-- Toggleable JSON Inspector / Editor -->
@@ -2180,13 +1401,13 @@
       </div>
       <div class="json-actions" id="jsonActionsBar">
         <button class="btn btn-primary btn-sm" id="jsonApplyBtn" type="button">Apply JSON</button>
-        <button class="btn btn-sm" id="jsonUndoBtn" type="button" disabled="" title="No previous snapshot">Undo Last</button>
+        <button class="btn btn-sm" id="jsonUndoBtn" type="button" disabled title="Revert last JSON overwrite">Undo Last</button>
         <button class="btn btn-sm" id="jsonFormatBtn" type="button">Format</button>
         <button class="btn btn-sm" id="jsonCopyBtn" type="button">Copy</button>
         <button class="btn btn-danger btn-sm" id="jsonResetSampleBtn" type="button" title="Restore built-in sample archive">Reset Sample</button>
       </div>
       <textarea class="json-editor" id="jsonEditor" spellcheck="false" aria-label="Editable JSON"></textarea>
-      <div class="schema-view" id="schemaView" hidden="">
+      <div class="schema-view" id="schemaView" hidden>
         <p style="margin-top:0">Archive root tracks <code>schema_version</code> (currently <code>"1.1"</code>) and autosaves to <code>localStorage</code>. Every primary ranking and secondary filter uses:</p>
         <pre>{
   "value": "Canon-Locked",
@@ -2255,7 +1476,7 @@
     </p>
     <div class="field">
       <label for="lockPassInput">PASSPHRASE</label>
-      <input id="lockPassInput" type="password" placeholder="Enter passphrase (default: stark)" autocomplete="off">
+      <input id="lockPassInput" type="password" placeholder="Enter passphrase (default: stark)" autocomplete="off" />
     </div>
     <div id="lockError" style="font-family:var(--font-mono);font-size:0.72rem;color:#ff9da7;min-height:16px;"></div>
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -2288,961 +1509,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="application/json" id="embeddedArchiveData">
-{
-  "schema_version": "1.1",
-  "archiveTitle": "Stark // Cross-Arc Dossier Table",
-  "updatedAt": "2026-12-24T12:00:00Z",
-  "records": [
-    {
-      "id": "REC-001",
-      "title": "Eleven / Jane Hopper",
-      "subtitle": "Telekinetic Breach Anchor",
-      "category": "Characters",
-      "eventDate": "1986-03-27",
-      "lucidity": "semi-lucid",
-      "aliases": [
-        "El",
-        "Subject 011",
-        "Jane Ives"
-      ],
-      "links": [
-        {
-          "targetId": "REC-003",
-          "relation": "Channels ability"
-        },
-        {
-          "targetId": "REC-007",
-          "relation": "Echoes flashpoint"
-        }
-      ],
-      "summary": "Focal conduit linking Hawkins sensory bleed with high-energy dimensional fractures.",
-      "notes": "Keep eye on nosebleed pacing as a diegetic cost marker. Cross-echo with Stark arc-reactor harmonic spikes.",
-      "arcs": [
-        "Stranger Things",
-        "Doomsday"
-      ],
-      "tags": [
-        "telekinetic",
-        "gate-opener",
-        "anchor"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Hawkins Lab Subject 011",
-        "tint": "#63e2ff"
-      },
-      "updatedAt": "2026-12-24T11:40:00Z",
-      "rankings": {
-        "threat": {
-          "value": "8",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "9",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "9",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": "Tier A — Apex",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": "Tier C — Tactical",
-          "mode": "preset",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Canon-Locked",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Mythic",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "High",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Critical",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 7 — Restricted",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Active Outline",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-002",
-      "title": "Tony Stark — Malibu Glass Lab",
-      "subtitle": "Holographic Synthesis Table & Basement Forge",
-      "category": "Locations",
-      "eventDate": "2010-05-07",
-      "lucidity": "lucid",
-      "aliases": [
-        "Point Dume Forge",
-        "Level B2 Glass Table"
-      ],
-      "links": [
-        {
-          "targetId": "REC-004",
-          "relation": "Houses core"
-        },
-        {
-          "targetId": "REC-008",
-          "relation": "Analyzes reel"
-        }
-      ],
-      "summary": "Cantilevered glass-table workspace where disparate artifacts, blueprints, and timeline threads converge.",
-      "notes": "Visual anchor for the entire planning UI: cyan glass edges, stacked wireframes, subtle ocean glare behind monitors.",
-      "arcs": [
-        "Marvel",
-        "Doomsday"
-      ],
-      "tags": [
-        "workshop",
-        "hologram",
-        "malibu"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Cliffside Workshop Level B2",
-        "tint": "#8fe8ff"
-      },
-      "updatedAt": "2026-12-24T11:15:00Z",
-      "rankings": {
-        "threat": {
-          "value": "4",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "8",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "8",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": "Tier S — Architectural",
-          "mode": "preset",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Remixed",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Cold-Calculated",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "Low",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Drifting",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 5 — Classified",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Locked Canon",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-003",
-      "title": "Harmonic Resonance Projection",
-      "subtitle": "Cross-Realm Frequency Manipulation",
-      "category": "Abilities",
-      "eventDate": "2026-11-12",
-      "lucidity": "semi-lucid",
-      "aliases": [
-        "Seam-Humming",
-        "Phase Tuning"
-      ],
-      "links": [
-        {
-          "targetId": "REC-001",
-          "relation": "Primary wielder"
-        },
-        {
-          "targetId": "REC-009",
-          "relation": "Triggered by cue"
-        }
-      ],
-      "summary": "Allows a user to detect and briefly stabilize overlapping reality seams by humming or tuning to ambient hum.",
-      "notes": "Links cleanly to both Upside Down static and Repulsor whine. Overuse triggers tinnitus and brief memory echoes.",
-      "arcs": [
-        "Stranger Things",
-        "Marvel"
-      ],
-      "tags": [
-        "resonance",
-        "bleed",
-        "sensory-cost"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Phase-Shift Waveform",
-        "tint": "#5effc8"
-      },
-      "updatedAt": "2026-12-24T10:50:00Z",
-      "rankings": {
-        "threat": {
-          "value": "6",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "9",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "7",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": "Tier B — Heavy",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": "Tier B — Genius",
-          "mode": "preset",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Original",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Frequency-Hushed",
-          "mode": "custom",
-          "customText": "Frequency-Hushed"
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "Moderate",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Branching",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 5 — Classified",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Drafting",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-004",
-      "title": "Mark VI Prism Core",
-      "subtitle": "New-Element Triangular Arc Reactor",
-      "category": "Tech",
-      "eventDate": "2010-05-09",
-      "lucidity": "lucid",
-      "aliases": [
-        "Badassium Core",
-        "Tri-Arc"
-      ],
-      "links": [
-        {
-          "targetId": "REC-002",
-          "relation": "Forged at"
-        },
-        {
-          "targetId": "REC-005",
-          "relation": "Monitored by crew"
-        }
-      ],
-      "summary": "Synthesized triangular energy core capable of outputting clean plasma while resisting electromagnetic decay.",
-      "notes": "Serve as the clean counterpoint to volatile anomaly tech. Consider showing it react silently near Doomsday rifts.",
-      "arcs": [
-        "Marvel"
-      ],
-      "tags": [
-        "arc-reactor",
-        "iron-man-2",
-        "hardware"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Badassium Core Schematic",
-        "tint": "#63e2ff"
-      },
-      "updatedAt": "2026-12-24T10:20:00Z",
-      "rankings": {
-        "threat": {
-          "value": "7",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "7",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "8",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": "Tier A — Apex",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Canon-Locked",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Radiant",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "Low",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Stable",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 7 — Restricted",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Locked Canon",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-005",
-      "title": "The Watchdog Coalition",
-      "subtitle": "Off-Books Containment & Signal Crew",
-      "category": "Factions & Crew",
-      "eventDate": "2026-10-03",
-      "lucidity": "lucid",
-      "aliases": [
-        "Signal Cell 04",
-        "The Quiet Desk"
-      ],
-      "links": [
-        {
-          "targetId": "REC-004",
-          "relation": "Tracks hardware"
-        },
-        {
-          "targetId": "REC-007",
-          "relation": "Responded to"
-        }
-      ],
-      "summary": "Small rotating cell combining ex-S.H.I.E.L.D. analysts, radio techs, and former Hawkins witnesses.",
-      "notes": "Internal tension: half want full disclosure, half want permanent sealing of the archive.",
-      "arcs": [
-        "Stranger Things",
-        "Marvel",
-        "Doomsday"
-      ],
-      "tags": [
-        "faction",
-        "containment",
-        "ensemble"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Coalition Cipher Crest",
-        "tint": "#ffae42"
-      },
-      "updatedAt": "2026-12-24T09:55:00Z",
-      "rankings": {
-        "threat": {
-          "value": "6",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "8",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "9",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": "Tier C — Operative",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": "Tier A — Polymath",
-          "mode": "preset",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Composite",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Unbothered",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "High",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Branching",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 5 — Classified",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Active Outline",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-006",
-      "title": "The Brass Chronometer",
-      "subtitle": "Stopped Pocket Watch That Ticks Near Rifts",
-      "category": "Artifacts & Anomalies",
-      "summary": "Found fused into basalt glass; its second hand moves backward exactly 14 seconds before a bleed event.",
-      "notes": "Private journal theory links this artifact directly to the opening scene of the Doomsday convergence.",
-      "arcs": [
-        "Doomsday"
-      ],
-      "tags": [
-        "anomaly",
-        "foreshadowing",
-        "time"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Recovery Bag #19-C",
-        "tint": "#ffae42"
-      },
-      "updatedAt": "2026-12-24T09:30:00Z",
-      "rankings": {
-        "threat": {
-          "value": "9",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "10",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "10",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": "Tier S — Omega",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Original",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Ominous",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "Volatile",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Critical",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 10 — Redacted Journal",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Researching",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": true,
-        "hint": "Doomsday private notebook cross-reference"
-      }
-    },
-    {
-      "id": "REC-007",
-      "title": "Stark Expo Grid Blackout",
-      "subtitle": "02:14 AM Simultaneous Signal Drop",
-      "category": "Events & Flashpoints",
-      "summary": "Six-minute outage where Expo holograms projected inverted constellations resembling Hawkins storm clouds.",
-      "notes": "Turning point bridging Act I tech groundedness into Act II mythic bleed.",
-      "arcs": [
-        "Marvel",
-        "Stranger Things",
-        "Doomsday"
-      ],
-      "tags": [
-        "flashpoint",
-        "blackout",
-        "act-turn"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Expo Relay Log 02:14",
-        "tint": "#ff5d6c"
-      },
-      "updatedAt": "2026-12-24T08:45:00Z",
-      "rankings": {
-        "threat": {
-          "value": "8",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "9",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "10",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Variant",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Chaotic",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "Volatile",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Fractured",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 7 — Restricted",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Active Outline",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-008",
-      "title": "VHS Tape: 'EXPO_REEL_84'",
-      "subtitle": "Bootleg Broadcast Bleed Origin",
-      "category": "Media & Bleed Origins",
-      "summary": "Mislabelled tape blending 1984 mall synth audio over Stark Expo crowd footage with impossible subtitles.",
-      "notes": "Useful framing device for how cross-franchise memories seep into the planner's world.",
-      "arcs": [
-        "Stranger Things",
-        "Marvel"
-      ],
-      "tags": [
-        "vhs",
-        "origin",
-        "found-footage"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Label peeling, tracking loss at 04:12",
-        "tint": "#a792ff"
-      },
-      "updatedAt": "2026-12-24T08:10:00Z",
-      "rankings": {
-        "threat": {
-          "value": "3",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "10",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "7",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Half-Remembered Dream",
-          "mode": "custom",
-          "customText": "Half-Remembered Dream"
-        },
-        "aura": {
-          "value": "VHS-Static Nostalgia",
-          "mode": "custom",
-          "customText": "VHS-Static Nostalgia"
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "Low",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Drifting",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 2 — Internal",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Concept Seed",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-009",
-      "title": "Ozone, Wet Concrete & Arcade Neon",
-      "subtitle": "Primary Sensory Anchor Cluster",
-      "category": "Sensory Anchors",
-      "summary": "Smell of summer rain hitting warm asphalt mixed with transformer hum and cathode-ray buzz.",
-      "notes": "Deploy whenever a scene needs instant tonal grounding between high-tech glass and suburban unease.",
-      "arcs": [
-        "Stranger Things",
-        "Doomsday"
-      ],
-      "tags": [
-        "smell",
-        "sound",
-        "atmosphere"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Sensory cue card — Act II",
-        "tint": "#5effc8"
-      },
-      "updatedAt": "2026-12-24T07:35:00Z",
-      "rankings": {
-        "threat": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "7",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "8",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": null,
-          "mode": "na",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Echo-Only",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Haunted",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "None",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Stable",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Public",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Locked Canon",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": false,
-        "hint": ""
-      }
-    },
-    {
-      "id": "REC-010",
-      "title": "Victor Von Doom — Sealed Sketch",
-      "subtitle": "Private Convergence Hypothesis",
-      "category": "Characters",
-      "summary": "Early mirror-foil character note linking Stark's architectural ego with an unyielding Doomsday sovereign.",
-      "notes": "Stored under local redacted seal until the Act III conflict outline is finalized.",
-      "arcs": [
-        "Marvel",
-        "Doomsday"
-      ],
-      "tags": [
-        "doomsday",
-        "foil",
-        "sovereign"
-      ],
-      "portrait": {
-        "src": "",
-        "caption": "Iron Mask — Draft III",
-        "tint": "#ffae42"
-      },
-      "updatedAt": "2026-12-24T07:05:00Z",
-      "rankings": {
-        "threat": {
-          "value": "10",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intrigue": {
-          "value": "10",
-          "mode": "preset",
-          "customText": ""
-        },
-        "narrativeGravity": {
-          "value": "10",
-          "mode": "preset",
-          "customText": ""
-        },
-        "strength": {
-          "value": "Tier S — Omega",
-          "mode": "preset",
-          "customText": ""
-        },
-        "intelligence": {
-          "value": "Tier S — Architectural",
-          "mode": "preset",
-          "customText": ""
-        },
-        "fidelity": {
-          "value": "Variant",
-          "mode": "preset",
-          "customText": ""
-        },
-        "aura": {
-          "value": "Lethal-Grace",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "secondary": {
-        "controlFriction": {
-          "value": "Volatile",
-          "mode": "preset",
-          "customText": ""
-        },
-        "timelineVolatility": {
-          "value": "Critical",
-          "mode": "preset",
-          "customText": ""
-        },
-        "clearanceTier": {
-          "value": "Level 10 — Redacted Journal",
-          "mode": "preset",
-          "customText": ""
-        },
-        "arcReadiness": {
-          "value": "Concept Seed",
-          "mode": "preset",
-          "customText": ""
-        }
-      },
-      "redacted": {
-        "locked": true,
-        "hint": "Final Act III villain reveal"
-      }
-    }
-  ]
-}
-</script>
+<script type="application/json" id="embeddedArchiveData"></script>
 <script>
 (() => {
   "use strict";
 
   const STORAGE_KEY = "stark_archive_hud_v1";
+  const STATE_KEY = "stark_archive_ui_state_v1";
   const PASS_KEY = "stark_archive_lock_hash_v1";
   const DEFAULT_PASS = "stark";
   const SCHEMA_VERSION = "1.1";
@@ -3635,26 +1908,61 @@
 
   /* State */
   let archive = loadArchive();
+  const savedUi = loadUiState();
   let state = {
-    category: "ALL",
-    search: "",
-    sortBy: "updated",
-    sortDir: "desc",
-    filterArc: "",
-    filterFriction: "",
-    filterVolatility: "",
-    filterClearance: "",
-    filterReadiness: "",
-    filterLucidity: "",
-    filterMode: "",
-    selectedId: archive.records[0]?.id || null,
-    jsonOpen: false,
-    jsonTab: "record",
+    category: savedUi.category || "ALL",
+    search: savedUi.search || "",
+    sortBy: savedUi.sortBy || "updated",
+    sortDir: savedUi.sortDir === "asc" ? "asc" : "desc",
+    filterArc: savedUi.filterArc || "",
+    filterFriction: savedUi.filterFriction || "",
+    filterVolatility: savedUi.filterVolatility || "",
+    filterClearance: savedUi.filterClearance || "",
+    filterReadiness: savedUi.filterReadiness || "",
+    filterLucidity: savedUi.filterLucidity || "",
+    filterMode: savedUi.filterMode || "",
+    selectedId: archive.records.some(r => r.id === savedUi.selectedId)
+      ? savedUi.selectedId
+      : (archive.records[0]?.id || null),
+    jsonOpen: Boolean(savedUi.jsonOpen),
+    jsonTab: ["record", "archive", "schema"].includes(savedUi.jsonTab) ? savedUi.jsonTab : "record",
     redactedUnlocked: false
   };
   let undoStack = [];
   let editingDraft = null;
   let toastTimer = null;
+
+  function loadUiState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveUiState() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify({
+        category: state.category,
+        search: state.search,
+        sortBy: state.sortBy,
+        sortDir: state.sortDir,
+        filterArc: state.filterArc,
+        filterFriction: state.filterFriction,
+        filterVolatility: state.filterVolatility,
+        filterClearance: state.filterClearance,
+        filterReadiness: state.filterReadiness,
+        filterLucidity: state.filterLucidity,
+        filterMode: state.filterMode,
+        selectedId: state.selectedId,
+        jsonOpen: state.jsonOpen,
+        jsonTab: state.jsonTab
+      }));
+    } catch (_) {}
+  }
 
   function pushUndoSnapshot(label = "change") {
     undoStack.push({ label, snapshot: JSON.stringify(archive) });
@@ -3801,29 +2109,68 @@
   }
 
   function loadArchive() {
+    let embeddedArchive = null;
     try {
       const embedded = document.getElementById("embeddedArchiveData");
       const rawText = embedded?.textContent?.trim();
       if (rawText && rawText.startsWith("{")) {
-        return normalizeArchive(JSON.parse(rawText));
+        embeddedArchive = normalizeArchive(JSON.parse(rawText));
       }
     } catch (_) {}
+
+    let localArchive = null;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return normalizeArchive(JSON.parse(saved));
+      if (saved) {
+        localArchive = normalizeArchive(JSON.parse(saved));
+      }
     } catch (_) {}
-    return createSampleArchive();
+
+    // Always prefer localStorage when it exists and is newer than (or equal to)
+    // an embedded HTML snapshot so edits after reopening/refreshing never get wiped.
+    if (localArchive && embeddedArchive) {
+      const localTs = Date.parse(localArchive.updatedAt || "") || 0;
+      const embeddedTs = Date.parse(embeddedArchive.updatedAt || "") || 0;
+      return localTs >= embeddedTs ? localArchive : embeddedArchive;
+    }
+    if (localArchive) return localArchive;
+    if (embeddedArchive) return embeddedArchive;
+
+    const sample = createSampleArchive();
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sample));
+    } catch (_) {}
+    return sample;
   }
 
-  function saveArchive(message = "Saved offline") {
-    archive.updatedAt = new Date().toISOString();
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(archive));
-      const pill = $("saveStatus").querySelector("span:last-child");
-      if (pill) pill.textContent = message.toUpperCase();
-    } catch (e) {
-      showToast("Storage full — export JSON to back up.");
+  function updateSaveIndicator(text, ok = true) {
+    const pill = $("saveStatus");
+    if (!pill) return;
+    const dot = pill.querySelector(".save-dot");
+    const label = pill.querySelector("span:last-child");
+    if (label) label.textContent = text;
+    if (dot) {
+      dot.style.background = ok ? "var(--mint)" : "var(--crimson)";
+      dot.style.boxShadow = ok ? "0 0 8px var(--mint)" : "0 0 8px var(--crimson)";
     }
+    pill.title = ok
+      ? `Autosaved to localStorage at ${new Date().toLocaleTimeString()}`
+      : "localStorage unavailable or full — use Export JSON or Export HTML";
+  }
+
+  function saveArchive(message = "Saved offline", bumpTimestamp = true) {
+    if (bumpTimestamp) {
+      archive.updatedAt = new Date().toISOString();
+    }
+    try {
+      const serialized = JSON.stringify(archive);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      updateSaveIndicator(message.toUpperCase(), true);
+    } catch (e) {
+      updateSaveIndicator("STORAGE FULL", false);
+      showToast("Storage full or blocked — export JSON/HTML to back up.");
+    }
+    saveUiState();
   }
 
   function showToast(msg) {
@@ -4133,6 +2480,7 @@
     syncUndoButtons();
     const delAll = $("deleteAllBtn");
     if (delAll) delAll.disabled = archive.records.length === 0;
+    saveUiState();
   }
 
   function resetFilters() {
@@ -4747,25 +3095,29 @@
     state.search = e.target.value;
     $("clearSearchBtn").classList.toggle("visible", !!state.search);
     renderGrid();
+    saveUiState();
   });
   $("clearSearchBtn").addEventListener("click", () => {
     state.search = "";
     $("searchInput").value = "";
     $("clearSearchBtn").classList.remove("visible");
     renderGrid();
+    saveUiState();
   });
 
-  $("sortSelect").addEventListener("change", (e) => { state.sortBy = e.target.value; renderGrid(); });
+  $("sortSelect").addEventListener("change", (e) => { state.sortBy = e.target.value; renderGrid(); saveUiState(); });
   $("sortDirBtn").addEventListener("click", () => {
     state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
     $("sortDirBtn").textContent = state.sortDir.toUpperCase();
     renderGrid();
+    saveUiState();
   });
 
   ["filterArc", "filterFriction", "filterVolatility", "filterClearance", "filterReadiness", "filterLucidity", "filterMode"].forEach(id => {
     $(id).addEventListener("change", (e) => {
       state[id] = e.target.value;
       renderGrid();
+      saveUiState();
     });
   });
 
@@ -4919,11 +3271,41 @@
   $("lockModal").addEventListener("click", (e) => { if (e.target === $("lockModal")) closeLockModal(); });
   $("deleteAllModal").addEventListener("click", (e) => { if (e.target === $("deleteAllModal")) closeDeleteAllModal(); });
 
+  // Sync initial UI controls from saved localStorage state
+  $("searchInput").value = state.search;
+  $("clearSearchBtn").classList.toggle("visible", !!state.search);
+  $("sortSelect").value = state.sortBy;
+  $("sortDirBtn").textContent = state.sortDir.toUpperCase();
+  $("filterLucidity").value = state.filterLucidity;
+  $("filterMode").value = state.filterMode;
+  document.querySelectorAll(".json-tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.jsonTab === state.jsonTab);
+  });
+  $("workspace").classList.toggle("json-open", state.jsonOpen);
+  $("jsonToggleBtn").classList.toggle("btn-active", state.jsonOpen);
+
+  // Flush archive & UI state before refresh/tab close
+  const flushLocal = () => saveArchive("Saved offline", false);
+  window.addEventListener("pagehide", flushLocal);
+  window.addEventListener("beforeunload", flushLocal);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushLocal();
+  });
+
+  // Sync changes across open tabs
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEY && e.newValue) {
+      try {
+        archive = normalizeArchive(JSON.parse(e.newValue));
+        renderAll();
+      } catch (_) {}
+    }
+  });
+
   // Initial render
   renderAll();
+  updateSaveIndicator("OFFLINE SAVED", true);
 })();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;cfc72c1caf814a9d8302b0d10de23da9&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
-
-
-</body></html>
+</body>
+</html>
